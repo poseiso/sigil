@@ -1,0 +1,12 @@
+/target
+**/*.rs.bk
+.DS_Store
+.idea/
+.gradle/
+android-app/local.properties
+android-app/**/build/
+android-app/app/src/main/jniLibs/
+*.jks
+*.keystore
+*.p12
+play-service-account.json

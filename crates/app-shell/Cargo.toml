@@ -1,0 +1,15 @@
+[package]
+name = "app-shell"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+egui.workspace = true
+egui-wgpu.workspace = true
+egui-winit.workspace = true
+futures-lite.workspace = true
+log.workspace = true
+renderer-core = { path = "../renderer-core" }
+wgpu.workspace = true
+winit.workspace = true

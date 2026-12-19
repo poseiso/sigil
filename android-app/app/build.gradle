@@ -1,0 +1,62 @@
+plugins {
+    id 'com.android.application'
+}
+
+def envVersionCode = System.getenv("SIGIL_VERSION_CODE")?.toInteger() ?: 1
+def envVersionName = System.getenv("SIGIL_VERSION_NAME") ?: "0.1.0"
+def keystorePath = System.getenv("SIGIL_KEYSTORE_PATH")
+def hasReleaseSigning = keystorePath != null && !keystorePath.isEmpty() && file(keystorePath).exists()
+
+android {
+    namespace 'com.posei.sigil'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.posei.sigil"
+        minSdk 28
+        targetSdk 35
+        versionCode envVersionCode
+        versionName envVersionName
+    }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            release {
+                storeFile file(keystorePath)
+                storePassword System.getenv("SIGIL_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("SIGIL_KEY_ALIAS")
+                keyPassword System.getenv("SIGIL_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+        }
+        release {
+            minifyEnabled false
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false
+        }
+    }
+}
+
+dependencies {
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.core:core:1.15.0'
+    implementation 'androidx.games:games-activity:4.4.0'
+}
