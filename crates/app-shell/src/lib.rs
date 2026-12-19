@@ -162,6 +162,29 @@ impl ApplicationHandler for SigilApp {
                     state.window.request_redraw();
                 }
             }
+            WindowEvent::DroppedFile(path) => {
+                let name = path
+                    .file_name()
+                    .map(|n| n.to_string_lossy().into_owned())
+                    .unwrap_or_else(|| "model.glb".to_string());
+                match std::fs::read(&path) {
+                    Ok(bytes) => match state.renderer.load_gltf_bytes(&name, &bytes) {
+                        Ok(()) => {
+                            log::info!("Loaded glTF model: {name}");
+                            self.hud.set_model_status(format!("Loaded {name}"));
+                        }
+                        Err(err) => {
+                            log::error!("Failed to parse {name}: {err}");
+                            self.hud.set_model_status(format!("Load failed: {err}"));
+                        }
+                    },
+                    Err(err) => {
+                        log::error!("Failed to read {}: {err}", path.display());
+                        self.hud.set_model_status(format!("Read error: {err}"));
+                    }
+                }
+                state.window.request_redraw();
+            }
             WindowEvent::RedrawRequested => {
                 let now = Instant::now();
                 let dt = (now - state.last_frame).as_secs_f32().min(0.1);
@@ -170,10 +193,17 @@ impl ApplicationHandler for SigilApp {
                 self.hud.record_frame_time(dt);
                 state.renderer.update(dt);
 
+                let mut pending_shader: Option<String> = None;
                 let raw_input = state.egui_winit.take_egui_input(&state.window);
                 let full_output = state.egui_ctx.run_ui(raw_input, |ctx| {
-                    self.hud.draw(ctx, &mut state.renderer);
+                    pending_shader = self.hud.draw(ctx, &mut state.renderer);
                 });
+
+                if let Some(wgsl) = pending_shader {
+                    let result =
+                        futures_lite::future::block_on(state.renderer.try_reload_shader(&wgsl));
+                    self.hud.set_shader_result(result);
+                }
 
                 state
                     .egui_winit

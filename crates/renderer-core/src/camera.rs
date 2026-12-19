@@ -1,6 +1,6 @@
 use glam::{Mat4, Vec3};
 
-/// Spherical orbit camera with smooth pan and zoom.
+/// Spherical orbit camera with portrait-aware FOV framing, pan, and zoom.
 #[derive(Debug, Clone)]
 pub struct OrbitCamera {
     pub target: Vec3,
@@ -16,9 +16,9 @@ impl Default for OrbitCamera {
     fn default() -> Self {
         Self {
             target: Vec3::ZERO,
-            distance: 3.2,
+            distance: 3.1,
             yaw: 0.65,
-            pitch: 0.45,
+            pitch: 0.35,
             fov_y_radians: 45.0_f32.to_radians(),
             near: 0.05,
             far: 200.0,
@@ -63,9 +63,22 @@ impl OrbitCamera {
         self.target + offset
     }
 
+    /// Compute effective vertical FOV, widening smoothly in portrait mode so
+    /// 3D models never crop horizontally on narrow mobile screens.
+    pub fn effective_fov_y(&self, aspect: f32) -> f32 {
+        let aspect = aspect.max(0.01);
+        if aspect < 1.0 {
+            let half_tan = (self.fov_y_radians * 0.5).tan() / aspect.max(0.52);
+            (2.0 * half_tan.atan()).min(85.0_f32.to_radians())
+        } else {
+            self.fov_y_radians
+        }
+    }
+
     pub fn view_proj(&self, aspect: f32) -> Mat4 {
+        let aspect = aspect.max(0.01);
         let view = Mat4::look_at_rh(self.eye_position(), self.target, Vec3::Y);
-        let proj = Mat4::perspective_rh(self.fov_y_radians, aspect.max(0.01), self.near, self.far);
+        let proj = Mat4::perspective_rh(self.effective_fov_y(aspect), aspect, self.near, self.far);
         proj * view
     }
 }
@@ -97,5 +110,11 @@ mod tests {
         let cam = OrbitCamera::default();
         let dist = (cam.eye_position() - cam.target).length();
         assert!((dist - cam.distance).abs() < 1e-4);
+    }
+
+    #[test]
+    fn portrait_aspect_widens_fov_for_mobile_framing() {
+        let cam = OrbitCamera::default();
+        assert!(cam.effective_fov_y(0.45) > cam.effective_fov_y(1.6));
     }
 }
