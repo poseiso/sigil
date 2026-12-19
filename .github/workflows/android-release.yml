@@ -1,8 +1,7 @@
-name: Android Build & Play Internal Release
+name: Build and Push to Play Store
 
 on:
   push:
-    branches: [main]
     tags: ["v*"]
   workflow_dispatch:
     inputs:
