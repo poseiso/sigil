@@ -2,8 +2,8 @@ plugins {
     id 'com.android.application'
 }
 
-def envVersionCode = System.getenv("SIGIL_VERSION_CODE")?.toInteger() ?: 1
-def envVersionName = System.getenv("SIGIL_VERSION_NAME") ?: "0.1.0"
+def envVersionCode = System.getenv("SIGIL_VERSION_CODE")?.toInteger() ?: 2
+def envVersionName = System.getenv("SIGIL_VERSION_NAME") ?: "0.1.1"
 def keystorePath = System.getenv("SIGIL_KEYSTORE_PATH")
 def hasReleaseSigning = keystorePath != null && !keystorePath.isEmpty() && file(keystorePath).exists()
 
