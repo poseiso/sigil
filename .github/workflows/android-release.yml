@@ -10,9 +10,16 @@ on:
         type: boolean
         default: false
       version_name:
-        description: "Optional versionName override (e.g. 0.1.0)"
+        description: "Optional versionName override (e.g. 0.1.2)"
         type: string
         default: ""
+      release_status:
+        description: "Google Play release status (use 'draft' while app is a draft app)"
+        type: choice
+        options:
+          - draft
+          - completed
+        default: draft
 
 permissions:
   contents: read
@@ -74,7 +81,7 @@ jobs:
 
       - name: Resolve version metadata
         run: |
-          echo "SIGIL_VERSION_CODE=${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+          echo "SIGIL_VERSION_CODE=$((GITHUB_RUN_NUMBER + 10))" >> "$GITHUB_ENV"
           if [ -n "${{ inputs.version_name }}" ]; then
             echo "SIGIL_VERSION_NAME=${{ inputs.version_name }}" >> "$GITHUB_ENV"
           elif [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
@@ -107,4 +114,4 @@ jobs:
           packageName: com.posei.sigil
           releaseFiles: android-app/app/build/outputs/bundle/release/app-release.aab
           track: internal
-          status: completed
+          status: ${{ inputs.release_status || 'draft' }}
