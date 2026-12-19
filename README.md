@@ -4,6 +4,8 @@
 
 Cross-platform WebGPU (`wgpu`) 3D renderer and shader sandbox targeting **Android** (`com.posei.sigil`) and **Desktop**, built with a 100% UI-agnostic Rust rendering core.
 
+See **[ARCHITECTURE.md](ARCHITECTURE.md)** for a full breakdown of how the workspace fits together, what each file does, the frame data flow, and a hands-on graphics learning guide.
+
 ## Workspace Layout
 
 ```text
