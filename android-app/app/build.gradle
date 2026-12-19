@@ -14,7 +14,7 @@ android {
     defaultConfig {
         applicationId "com.posei.sigil"
         minSdk 28
-        targetSdk 35
+        targetSdk 36
         versionCode envVersionCode
         versionName envVersionName
     }
