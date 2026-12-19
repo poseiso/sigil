@@ -1,5 +1,7 @@
 # Sigil
 
+> **Note:** Sigil is a personal learning & toy project for exploring modern graphics programming with Rust and WebGPU (`wgpu`) across Android and Desktop. Expect rough edges, experiments, and breaking changes.
+
 Cross-platform WebGPU (`wgpu`) 3D renderer and shader sandbox targeting **Android** (`com.posei.sigil`) and **Desktop**, built with a 100% UI-agnostic Rust rendering core.
 
 ## Workspace Layout
